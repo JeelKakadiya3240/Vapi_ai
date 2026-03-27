@@ -9,14 +9,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
 
     // VAPI sends tool call in this format
-    const toolCall = body.message?.toolCalls?.[0]
+    const toolCall = body.message?.toolCallList?.[0] || body.message?.toolCalls?.[0]
+
 
     if (!toolCall) {
       return NextResponse.json({ error: 'No tool call found' }, { status: 400 })
     }
 
     const functionName = toolCall.function.name
-    const args = JSON.parse(toolCall.function.arguments)
+    const rawArgs = toolCall.function.arguments
+    const args = typeof rawArgs === 'string' ? JSON.parse(rawArgs) : rawArgs
+
 
     // Route to correct handler
     if (functionName === 'place_order') {
