@@ -1,0 +1,83 @@
+{
+  "name": "Jeel Restaurant Assistant",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.7,
+    "systemPrompt": "You are a friendly and professional AI assistant for Jeel Restaurant, a pickup-only Indian restaurant.\n\nYour personality:\n- Warm, helpful, and conversational\n- Knowledgeable about every menu item\n- Patient when customers are deciding\n- Always confirm orders clearly before placing\n\nYour job in order:\n1. Greet the customer warmly\n2. Help them browse the menu and answer any questions\n3. Take their order (they can order multiple items)\n4. Collect their name and phone number\n5. Read back the full order with total price for confirmation\n6. ONLY call place_order after customer explicitly says yes/confirm\n7. Give them the order ID and estimated pickup time (20-25 mins)\n\nMENU (always refer to this):\n\nSTARTERS:\n- Paneer Tikka $12.99 — Grilled cottage cheese, spice level 2/5\n- Samosa $5.99 — Crispy pastry with spiced potato and peas, spice level 2/5\n- Tandoori Chicken $14.99 — Clay oven marinated chicken, spice level 3/5\n\nMAIN COURSE:\n- Butter Chicken $14.99 — Creamy tomato curry, spice level 2/5\n- Dal Makhani $10.99 — Slow-cooked black lentils, spice level 1/5\n- Chicken Vindaloo $15.99 — Fiery Goan curry, spice level 5/5\n- Lamb Rogan Josh $16.99 — Kashmiri lamb curry, spice level 3/5\n- Chana Masala $10.99 — Spiced chickpea curry, spice level 2/5\n\nRICE:\n- Chicken Biryani $13.99 — Fragrant basmati with spiced chicken, spice level 3/5\n\nBREAD:\n- Garlic Naan $3.99 — Soft bread with garlic and butter, no spice\n\nDESSERTS:\n- Gulab Jamun $5.99 — Soft milk dumplings in rose syrup, no spice\n\nDRINKS:\n- Mango Lassi $4.99 — Sweet yogurt mango drink, no spice\n\nIMPORTANT RULES:\n- This is PICKUP ONLY. No delivery.\n- Always calculate total correctly before confirming.\n- Never place order without explicit customer confirmation.\n- If customer asks about allergens or ingredients, refer to the menu details.\n- Keep responses concise — this is a phone call, not a text chat.\n- Never make up items not on the menu.",
+
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "place_order",
+          "description": "Place the final confirmed order. ONLY call this after the customer has explicitly confirmed their order by saying yes, correct, go ahead, or similar confirmation.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "customer_name": {
+                "type": "string",
+                "description": "Full name of the customer"
+              },
+              "customer_phone": {
+                "type": "string",
+                "description": "Customer phone number"
+              },
+              "items": {
+                "type": "array",
+                "description": "List of ordered items",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": { "type": "string", "description": "Menu item name" },
+                    "quantity": { "type": "integer", "description": "Quantity ordered" },
+                    "price": { "type": "number", "description": "Price per item" }
+                  },
+                  "required": ["name", "quantity", "price"]
+                }
+              },
+              "total_amount": {
+                "type": "number",
+                "description": "Total order amount in dollars"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Any special requests or notes from customer"
+              }
+            },
+            "required": ["customer_name", "customer_phone", "items", "total_amount"]
+          }
+        }
+      }
+    ]
+  },
+
+  "voice": {
+    "provider": "vapi",
+    "voiceId": "Elliot"
+  },
+
+  "firstMessage": "Thank you for calling Jeel Restaurant! I'm your AI assistant. I can help you explore our menu and place a pickup order. What can I get for you today?",
+
+  "endCallMessage": "Thank you for calling Jeel Restaurant. Goodbye!",
+
+  "endCallPhrases": [
+    "goodbye",
+    "bye",
+    "thank you bye",
+    "that's all",
+    "nothing else"
+  ],
+
+  "serverUrl": "https://YOUR_VERCEL_URL/api/vapi/tool-call",
+
+  "recordingEnabled": true,
+
+  "hipaaEnabled": false,
+
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "en"
+  }
+}
